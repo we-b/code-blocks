@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+    <style>
+        body { margin: 0; padding: 0; background-color: #2d2d2d; }
+        pre { margin: 0 !important; border-radius: 0; border: none; }
+        .line-highlight { background: rgba(255, 255, 255, 0.1) !important; }
+        .line-highlight::before,
+        .line-highlight::after { display: none; }
+    </style>
+</head>
+<body>
+<pre class="language-text"><code>competitor-analysis/.claude/skills/competitor-analysis/scripts/draw-chart.py を作成してください。
+
+仕様:
+- 入力:
+  - data/output/comparison.json（各プランの価格の数値 priceValue と、前回からの変化）
+  - data/current/*.json（各プランの価格の表記 price と、機能 features）
+- 処理: matplotlib で、以下の内容を含むインフォグラフィックを1枚の画像に描く
+  - タイトル: 「導入候補ツール比較レポート」
+  - 各社のプラン別価格の比較（棒グラフ）
+    - 通貨が違う企業を同じ目盛りに並べないよう、企業ごとに分けて描く
+    - 棒には price の表記を添える
+  - 主要機能の有無の比較（各社の features から主要な機能を選び、企業×機能の表に○と×で表示）
+  - 前回との変化（値上がりは赤い上矢印、値下がりは緑の下矢印。変化がなければ表示しない）
+  - 日本語が文字化けしないよう、このパソコンにある日本語フォントを指定する
+- 出力: data/output/infographic.png
+- コマンドライン引数:
+  - --input: comparison.json のパス（デフォルト: data/output/comparison.json）
+  - --current-dir: 今回データのディレクトリ（デフォルト: data/current/）
+  - --output: 出力ファイル（デフォルト: data/output/infographic.png）</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-text.min.js"></script>
+</body>
+</html>
