@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+    <style>
+        body { margin: 0; padding: 0; background-color: #2d2d2d; }
+        pre { margin: 0 !important; border-radius: 0; border: none; }
+        .line-highlight { background: rgba(255, 255, 255, 0.1) !important; }
+        .line-highlight::before,
+        .line-highlight::after { display: none; }
+    </style>
+</head>
+<body>
+<pre class="language-text"><code>competitor-analysis/.claude/skills/competitor-analysis/scripts/draw-chart.py を作成してください。
+matplotlib を使って、comparison.json から競合比較のインフォグラフィックを描くスクリプトです。
+
+仕様:
+- コマンドライン引数（argparse）: --input &quot;入力するcomparison.jsonのパス&quot; --output &quot;出力する画像のパス&quot;
+- 図の内容:
+  - タイトル: 「競合プロダクト比較レポート」
+  - 各社のプラン別価格の比較（棒グラフ）。同じ通貨・課金単位ごとに分け、軸に単位を表示する
+  - 主要機能の有無の比較（表）
+  - 前回との変化（値上がりは赤い上矢印、値下がりは緑の下矢印）。変化がなければ矢印は出さず、「前回から変化なし」と表示する
+- 日本語のフォント: Hiragino Sans、Yu Gothic、Meiryo の順に、パソコンにあるものを使う。どれもなければ、警告を表示して既定のフォントで描く
+- 価格が数値でないプラン（「要問合せ」など）は、棒グラフから外し、表に文字で載せる
+- 通貨・課金単位と「要問合せ」などの表記は、comparison.json にないため、data/current/ の各社のJSONの price から読み取る。場所は引数 --current-dir で指定でき、省略したら comparison.json から見た ../current/ を使う
+- 画像はPNGで保存し、出力先のフォルダがなければ作る
+- エラー時は分かりやすいメッセージを表示して終了
+- 先に comparison.json の中身を読み、実際の項目名に合わせて書く</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-text.min.js"></script>
+</body>
+</html>

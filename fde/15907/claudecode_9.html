@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+
+    <style>
+        body { margin: 0; padding: 0; background-color: #2d2d2d; }
+        pre { margin: 0 !important; border-radius: 0; border: none; }
+        .line-highlight { background: rgba(255, 255, 255, 0.1) !important; }
+        .line-highlight::before,
+        .line-highlight::after { display: none; }
+    </style>
+</head>
+<body>
+<pre class="language-text"><code>competitor-analysis/viewer/ のインフォグラフィックプレビューに、差し戻し→再生成のフローを追加してください。
+
+作成・修正するファイル:
+
+1. src/components/InfographicPreview.tsx の修正
+   - 画像の下に「差し戻し &amp; 再生成」セクションを追加
+   - ステータスが「差し戻し」の場合に表示される修正指示フォーム:
+     - テキストエリア: 修正プロンプトの入力欄（例: 「文字をもっと大きくして、色のコントラストを強くしてください」）
+     - 「再生成」ボタン
+   - 再生成中はローディングスピナーを表示
+   - 再生成完了後、画像を自動でリロード（画像URLに `?t=&lt;タイムスタンプ&gt;` のようなクエリを付けてブラウザキャッシュを回避し、再生成後の画像が確実に表示されるようにする）
+
+2. src/app/api/regenerate-infographic/route.ts
+   - POST: リクエストボディから修正プロンプトを受け取る
+   - competitor-analysis/data/output/comparison.json を読み込む
+   - 元のスクリプトは competitor-analysis/.claude/skills/competitor-analysis/scripts/draw-chart.py。.claude フォルダの中は Claude Code が書き換えられないため、作業用の写しを使う
+   - 手順1: 元のスクリプトを competitor-analysis/data/work/draw-chart.py に写す（フォルダがなければ作る）
+   - 手順2: Claude Code を claude -p で呼び出し、修正指示を作業用の写しに反映させる
+     - Node.jsの child_process.spawn で claude を起動する。引数は固定で、次の配列にする
+       [&quot;-p&quot;, &quot;--tools&quot;, &quot;Read,Edit&quot;, &quot;--allowedTools&quot;, &quot;Read&quot;, &quot;Edit(/competitor-analysis/data/work/draw-chart.py)&quot;]
+     - 修正指示は引数に入れず、標準入力に書き込んで渡す。入力をコマンド文字列に連結しない
+     - 標準入力に渡す文は、「competitor-analysis/data/work/draw-chart.py を、次の修正指示どおりに直してください。修正指示：」の後ろに、入力された修正指示を続けたものにする
+     - Windows では claude が claude.cmd のことがあるため、process.platform が win32 のときだけ shell を true にする。引数が固定で、修正指示は標準入力なので、入力がコマンドとして解釈されることはない
+     - 5分たっても終わらなければ止めて、失敗として扱う
+     - 写しが書き換わっていなければ、編集の失敗として扱い、描画に進まない
+   - 手順3: 作業用の写しで図を描く。child_process.execFile で、固定のスクリプトと引数でサーバー側から実行する。Pythonは、process.platform が win32 なら python、それ以外は python3 を使う
+     python3 competitor-analysis/data/work/draw-chart.py \
+       --input &quot;competitor-analysis/data/output/comparison.json&quot; \
+       --output &quot;competitor-analysis/data/output/infographic.png&quot;
+   - 手順4: 描画が成功したら（終了コード0で、画像が更新されていたら）、作業用の写しを元のスクリプトに上書きで戻す。失敗したら元のスクリプトは変えない
+   - 実行結果（成功/失敗）をJSONで返す
+
+3. src/components/RegenerationHistory.tsx
+   - 再生成の履歴を表示するコンポーネント
+   - 各履歴: タイムスタンプ + 修正プロンプト + 結果（成功/失敗）
+   - 履歴は review-status.json 内の regenerationHistory 配列に保存
+
+注意:
+- 上記のファイルのパスは `competitor-analysis/` から始まっています。これは `competitor-analysis/` を含む親ディレクトリ（Chapter 7・Chapter 9 でコマンドを実行するのと同じ場所）を起点としたパスです。開発サーバーは `viewer/` で動くため `process.cwd()` は `competitor-analysis/viewer/` を指します。そのため spawn と execFile のオプションで cwd を **`competitor-analysis/` の親ディレクトリ**（`process.cwd()` から2つ上 = `path.join(process.cwd(), &quot;..&quot;, &quot;..&quot;)`）に指定してから実行してください
+- 再生成には時間がかかるため、非同期で実行し、UIにはローディング状態を表示
+- エラーが発生した場合は、エラーメッセージをUIに表示し、履歴に失敗として残す</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-text.min.js"></script>
+</body>
+</html>
